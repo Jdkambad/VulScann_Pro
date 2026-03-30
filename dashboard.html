@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnScan Pro - Security Assessment Platform</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Monaco', monospace;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 2px solid #64748b;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* Main content */
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(51, 65, 85, 0.4));
+            border: 1px solid #475569;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        /* Forms */
+        .form-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+
+        button {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            transition: opacity 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        /* Status */
+        .status-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        /* Risk Assessment */
+        .risk-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .risk-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .risk-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .risk-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(71, 85, 105, 0.5);
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .risk-bar {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #475569;
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.25rem;
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: capitalize;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+            border-bottom: 2px solid #ef4444;
+            border: 1px solid #64748b;
+            border-bottom: 2px solid #ef4444;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            color: #f1f5f9;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid #475569;
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 12px;
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #475569;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-critical { background: #ef4444; color: #000; }
+        .badge-high { background: #f97316; color: #000; }
+        .badge-medium { background: #eab308; color: #000; }
+        .badge-low { background: #4ade80; color: #000; }
+        .badge-open { background: #4ade80; color: #000; }
+
+        /* Vulnerability List */
+        .vuln-item {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .vuln-info h3 {
+            color: #f1f5f9;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .vuln-info p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 0.25rem 0;
+        }
+
+        .vuln-meta {
+            margin-left: 1rem;
+            text-align: right;
+        }
+
+        .vuln-score {
+            color: #f1f5f9;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .grid-cols-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .subdomain {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 0.75rem;
+            color: #f1f5f9;
+            font-size: 12px;
+            font-family: 'Monaco', monospace;
+        }
+
+        /* Tab content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Export button */
+        .export-btn {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #475569;
+            border-top-color: #ef4444;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #475569;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            color: #f1f5f9;
+            font-weight: bold;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Hide by default */
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .risk-card {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎯</div>
+                <h1>VulnScan Pro</h1>
+            </div>
+            <p class="subtitle">Security Assessment Platform</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Scan Input Section -->
+        <div class="card">
+            <h2>Start Vulnerability Scan</h2>
+            <form onsubmit="handleStartScan(event)" class="form-group">
+                <input 
+                    type="text" 
+                    id="targetInput" 
+                    placeholder="Enter target (example.com or 192.168.1.1)"
+                    required
+                >
+                <button type="submit" id="scanBtn">Start Scan</button>
+            </form>
+        </div>
+
+        <!-- Status -->
+        <div id="statusDiv" class="status-info hidden">
+            <span>Scan ID: <span id="scanId"></span></span>
+            <span id="scanStatus"></span>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsDiv" class="hidden">
+            <!-- Risk Assessment -->
+            <div id="riskCard" class="risk-card">
+                <div class="risk-item">
+                    <span class="risk-label">Risk Level</span>
+                    <span class="risk-value" id="riskLevel">-</span>
+                </div>
+                <div class="risk-item">
+                    <span class="risk-label">Risk Score</span>
+                    <div style="font-size: 28px; font-weight: bold; color: #f1f5f9;">
+                        <span id="riskScore">0</span>/10
+                    </div>
+                    <div class="risk-progress">
+                        <div class="risk-bar" id="riskBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <span class="risk-label">Summary</span>
+                    <p style="color: #f1f5f9; font-size: 14px;">
+                        <span id="portsCount">0</span> open ports<br>
+                        <span id="vulnsCount">0</span> vulnerabilities<br>
+                        <span id="subdomainsCount">0</span> subdomains
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('ports')">Ports</button>
+                <button class="tab-btn" onclick="switchTab('vulnerabilities')">Vulnerabilities</button>
+                <button class="tab-btn" onclick="switchTab('subdomains')">Subdomains</button>
+                <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+            </div>
+
+            <!-- Ports Tab -->
+            <div id="ports" class="tab-content active card">
+                <table id="portsTable">
+                    <thead>
+                        <tr>
+                            <th>Port</th>
+                            <th>Protocol</th>
+                            <th>State</th>
+                            <th>Service</th>
+                        </tr>
+                    </thead>
+                    <tbody id="portsTbody"></tbody>
+                </table>
+                <p id="noPortsMsg" style="color: #94a3b8; padding: 1.5rem;">No open ports found</p>
+            </div>
+
+            <!-- Vulnerabilities Tab -->
+            <div id="vulnerabilities" class="tab-content card hidden">
+                <div id="vulnsContainer"></div>
+                <p id="noVulnsMsg" style="color: #94a3b8; display: none;">No vulnerabilities found</p>
+            </div>
+
+            <!-- Subdomains Tab -->
+            <div id="subdomains" class="tab-content card hidden">
+                <div id="subdomainsContainer" class="grid-cols-2"></div>
+                <p id="noSubsMsg" style="color: #94a3b8; display: none;">No subdomains found</p>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content card hidden">
+                <div class="grid-2">
+                    <!-- Pie Chart -->
+                    <div>
+                        <h3 style="margin-bottom: 1rem; color: #f1f5f9; font-weight: bold;">Vulnerability Severity</h3>
+                        <div class="chart-container">
+                            <canvas id="severityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div>
+                        <h3 style="margin-bottom: 1rem; color: #f1f5f9; font-weight: bold;">Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-row">
+                                <span class="stat-label">Total Vulnerabilities</span>
+                                <span class="stat-value" id="statVulns">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Open Ports</span>
+                                <span class="stat-value" id="statPorts">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Subdomains</span>
+                                <span class="stat-value" id="statSubs">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Risk Score</span>
+                                <span class="stat-value" id="statRisk" style="color: #ef4444;">0/10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Button -->
+            <div class="export-btn">
+                <button class="btn-primary" onclick="exportPDF()">📄 Export PDF Report</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentScanId = null;
+        let currentScanData = null;
+        let severityChart = null;
+
+        const severityColors = {
+            critical: '#ef4444',
+            high: '#f97316',
+            medium: '#eab308',
+            low: '#4ade80',
+            info: '#3b82f6'
+        };
+
+        const severityChartColors = {
+            critical: 'rgb(239, 68, 68)',
+            high: 'rgb(249, 115, 22)',
+            medium: 'rgb(234, 179, 8)',
+            low: 'rgb(74, 222, 128)',
+            info: 'rgb(59, 130, 246)'
+        };
+
+        async function handleStartScan(e) {
+            e.preventDefault();
+            const target = document.getElementById('targetInput').value.trim();
+            if (!target) return;
+
+            document.getElementById('scanBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/scan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target })
+                });
+                const data = await response.json();
+                currentScanId = data.scan_id;
+                
+                document.getElementById('statusDiv').classList.remove('hidden');
+                document.getElementById('scanId').textContent = currentScanId;
+                
+                pollScanStatus(currentScanId);
+            } catch (err) {
+                console.error('Scan error:', err);
+                alert('Error starting scan');
+                document.getElementById('scanBtn').disabled = false;
+            }
+        }
+
+        function pollScanStatus(scanId) {
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_URL}/scan/${scanId}`);
+                    const data = await response.json();
+                    currentScanData = data;
+
+                    const statusEl = document.getElementById('scanStatus');
+                    if (data.status === 'running') {
+                        statusEl.innerHTML = '<span style="margin-left: 1rem;">⏳ Running...</span>';
+                    } else if (data.status === 'completed') {
+                        statusEl.innerHTML = '<span style="margin-left: 1rem; color: #4ade80;">✓ Completed</span>';
+                        clearInterval(pollInterval);
+                        displayResults(data);
+                        document.getElementById('scanBtn').disabled = false;
+                    } else if (data.status === 'error') {
+                        statusEl.innerHTML = '<span style="margin-left: 1rem; color: #ef4444;">✗ Error</span>';
+                        clearInterval(pollInterval);
+                        document.getElementById('scanBtn').disabled = false;
+                    }
+                } catch (err) {
+                    console.error('Poll error:', err);
+                }
+            }, 1000);
+
+            setTimeout(() => clearInterval(pollInterval), 300000);
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('resultsDiv');
+            resultsDiv.classList.remove('hidden');
+
+            // Risk Assessment
+            const risk = data.risk_assessment || {};
+            document.getElementById('riskLevel').textContent = risk.level || 'Unknown';
+            document.getElementById('riskLevel').style.color = risk.color || '#4ade80';
+            document.getElementById('riskScore').textContent = (risk.score || 0).toFixed(1);
+            document.getElementById('riskBar').style.background = risk.color || '#4ade80';
+            document.getElementById('riskBar').style.width = `${(risk.score || 0) * 10}%`;
+
+            // Summary counts
+            document.getElementById('portsCount').textContent = data.ports?.length || 0;
+            document.getElementById('vulnsCount').textContent = data.vulnerabilities?.length || 0;
+            document.getElementById('subdomainsCount').textContent = data.subdomains?.length || 0;
+
+            // Risk card background
+            const riskCard = document.getElementById('riskCard');
+            const rgbColor = hexToRgb(risk.color || '#4ade80');
+            riskCard.style.background = `linear-gradient(135deg, rgba(${rgbColor}, 0.1), rgba(${rgbColor}, 0.05))`;
+            riskCard.style.border = `2px solid ${risk.color || '#4ade80'}`;
+
+            // Ports
+            displayPorts(data.ports || []);
+
+            // Vulnerabilities
+            displayVulnerabilities(data.vulnerabilities || []);
+
+            // Subdomains
+            displaySubdomains(data.subdomains || []);
+
+            // Analytics
+            displayAnalytics(data);
+        }
+
+        function displayPorts(ports) {
+            const tbody = document.getElementById('portsTbody');
+            const noPortsMsg = document.getElementById('noPortsMsg');
+            tbody.innerHTML = '';
+
+            if (ports.length === 0) {
+                noPortsMsg.style.display = 'block';
+                return;
+            }
+            noPortsMsg.style.display = 'none';
+
+            ports.forEach(port => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span style="color: #f97316; font-weight: bold;">${port.port}</span></td>
+                    <td>${port.protocol}</td>
+                    <td><span class="badge badge-open">${port.state}</span></td>
+                    <td>${port.service || 'unknown'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function displayVulnerabilities(vulns) {
+            const container = document.getElementById('vulnsContainer');
+            const noVulnsMsg = document.getElementById('noVulnsMsg');
+            container.innerHTML = '';
+
+            if (vulns.length === 0) {
+                noVulnsMsg.style.display = 'block';
+                return;
+            }
+            noVulnsMsg.style.display = 'none';
+
+            vulns.forEach(vuln => {
+                const severity = vuln.severity?.toLowerCase() || 'info';
+                const badgeClass = `badge-${severity}`;
+                const div = document.createElement('div');
+                div.className = 'vuln-item';
+                div.style.borderLeftColor = severityColors[severity];
+                div.innerHTML = `
+                    <div class="vuln-info">
+                        <h3>${vuln.name}</h3>
+                        <p>${vuln.description}</p>
+                        <p>ID: ${vuln.id}</p>
+                    </div>
+                    <div class="vuln-meta">
+                        <div class="badge ${badgeClass}">${severity.toUpperCase()}</div>
+                        <div class="vuln-score">CVSS: ${(vuln.cvss_score || 0).toFixed(1)}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function displaySubdomains(subs) {
+            const container = document.getElementById('subdomainsContainer');
+            const noSubsMsg = document.getElementById('noSubsMsg');
+            container.innerHTML = '';
+
+            if (subs.length === 0) {
+                noSubsMsg.style.display = 'block';
+                return;
+            }
+            noSubsMsg.style.display = 'none';
+
+            subs.forEach(sub => {
+                const div = document.createElement('div');
+                div.className = 'subdomain';
+                div.textContent = sub.domain;
+                container.appendChild(div);
+            });
+        }
+
+        function displayAnalytics(data) {
+            // Update stats
+            document.getElementById('statVulns').textContent = data.vulnerabilities?.length || 0;
+            document.getElementById('statPorts').textContent = data.ports?.length || 0;
+            document.getElementById('statSubs').textContent = data.subdomains?.length || 0;
+            document.getElementById('statRisk').textContent = `${(data.risk_assessment?.score || 0).toFixed(1)}/10`;
+
+            // Chart
+            const breakdown = data.vulnerability_breakdown || {};
+            const labels = Object.keys(breakdown).map(k => k.charAt(0).toUpperCase() + k.slice(1));
+            const values = Object.values(breakdown);
+            const colors = Object.keys(breakdown).map(k => severityChartColors[k.toLowerCase()] || '#6b7280');
+
+            const ctx = document.getElementById('severityChart');
+            
+            if (severityChart) {
+                severityChart.destroy();
+            }
+
+            if (values.length > 0) {
+                severityChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: colors,
+                            borderColor: '#1e293b',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#f1f5f9' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('hidden');
+            });
+
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            document.getElementById(tabName).classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        async function exportPDF() {
+            if (!currentScanId) return;
+            try {
+                const response = await fetch(`${API_URL}/report/${currentScanId}`);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `scan_report_${currentScanId}.pdf`;
+                a.click();
+            } catch (err) {
+                console.error('Export error:', err);
+                alert('Error exporting PDF');
+            }
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? `${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(result[3], 16)}` : '200,200,200';
+        }
+    </script>
+</body>
+</html>

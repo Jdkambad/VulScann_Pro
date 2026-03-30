@@ -1,0 +1,33 @@
+{
+  "name": "vulnscan-pro-react",
+  "version": "1.0.0",
+  "description": "VulnScan Pro - Vulnerability Scanning Dashboard (React Version)",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.10.3",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.0.4",
+    "vite": "^5.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext js,jsx"
+  },
+  "keywords": [
+    "security",
+    "vulnerability",
+    "scanning",
+    "nmap",
+    "nuclei",
+    "pentesting",
+    "assessment"
+  ],
+  "author": "Security Team",
+  "license": "MIT"
+}
